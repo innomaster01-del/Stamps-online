@@ -1,0 +1,14 @@
+{
+  "appId": "com.innomaster.stamps",
+  "appName": "בולים מהזמן",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#03050b",
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
