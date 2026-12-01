@@ -77,6 +77,12 @@ fs.writeFileSync(
 `,
 );
 
+// קוד אנדרואיד שלנו: גיבוי לתיקייה שהמשתמש בוחר (BackupFolderPlugin) ורישום שלו ב-MainActivity
+const javaDir = path.join(app, "java/com/innomaster/stamps");
+fs.mkdirSync(javaDir, { recursive: true });
+for (const f of fs.readdirSync("native").filter((f) => f.endsWith(".java")))
+  fs.copyFileSync(path.join("native", f), path.join(javaDir, f));
+
 // גרסה לפי מספר הבנייה, כדי שכל APK חדש יתעדכן מעל הקודם בלי למחוק נתונים
 const gradlePath = "android/app/build.gradle";
 let g = fs.readFileSync(gradlePath, "utf8");
