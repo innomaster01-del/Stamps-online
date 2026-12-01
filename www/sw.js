@@ -1,6 +1,6 @@
 // בולים מהזמן: service worker לעבודה בלי אינטרנט (בגרסת האתר בלבד; באפליקציה לאנדרואיד כל הקבצים כבר בפנים).
 // כשמשנים קבצים באתר, מעלים את מספר הגרסה כדי שהמכשירים יורידו את החדשים.
-const VERSION = "stamps-v4";
+const VERSION = "stamps-v5";
 const TILES = "stamps-tiles";
 const MAX_TILES = 3000; // בערך 60MB לכל היותר
 

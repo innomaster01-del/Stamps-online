@@ -91,6 +91,38 @@
     "הקובץ הזה לא נראה כמו גיבוי של בולים מהזמן": "This file doesn't look like a Stamps in Time backup",
     "שמירת ": "Save ",
 
+    // ----- גיבוי שבועי אוטומטי
+    "גיבוי שבועי אוטומטי": "Automatic weekly backup",
+    "פעיל": "On",
+    "כבוי": "Off",
+    "פעם בשבוע נשמר עותק של כל הזיכרונות בתיקייה שתבחר בטלפון. התיקייה נשארת גם אם האפליקציה נמחקת.":
+      "Once a week a copy of all your memories is saved to a folder you choose on your phone. The folder stays even if the app is deleted.",
+    "בחר תיקייה": "Choose folder",
+    "שנה תיקייה": "Change folder",
+    "גבה עכשיו": "Back up now",
+    "כבה גיבוי אוטומטי": "Turn off automatic backup",
+    "פעם בשבוע האפליקציה תשמור עותק של כל הזיכרונות בתיקייה שתבחר בטלפון, ותשאיר רק את 4 העותקים האחרונים. כך הזיכרונות לא יאבדו גם אם האפליקציה תימחק.":
+      "Once a week the app will save a copy of all your memories to a folder you choose on your phone, keeping only the 4 latest copies. That way your memories aren't lost even if the app is deleted.",
+    "צור תיקייה חדשה, למשל": "Create a new folder, for example",
+    "בתוך Documents": "inside Documents",
+    "שימוש בתיקייה הזו": "Use this folder",
+    "ואשר": "and confirm",
+    "לא עכשיו": "Not now",
+    "עותק שבועי נשמר בתיקייה ": "A weekly copy is saved in the folder ",
+    "שומר גיבוי בתיקייה…": "Saving backup to the folder…",
+    "הגיבוי נשמר בתיקייה ": "Backup saved in the folder ",
+    "הגיבוי השבועי נשמר בתיקייה ": "Weekly backup saved in the folder ",
+    "אין יותר גישה לתיקיית הגיבוי. בחר אותה שוב": "The app lost access to the backup folder. Choose it again",
+    "אין מספיק מקום בטלפון לגיבוי": "Not enough space on the phone for the backup",
+    "לא הצלחתי לשמור את הגיבוי בתיקייה": "Couldn't save the backup to the folder",
+    "הגיבוי השבועי פעיל. התיקייה: ": "Weekly backup is on. Folder: ",
+    "לא הצלחתי לקבל גישה לתיקייה": "Couldn't get access to the folder",
+    "התיקייה: ": "Folder: ",
+    "גיבוי שבועי אחרון: ": "Last weekly backup: ",
+    "נשמרים 4 העותקים האחרונים.": "The 4 latest copies are kept.",
+    "לכבות את הגיבוי השבועי? הגיבויים שכבר נשמרו נשארים בתיקייה.":
+      "Turn off the weekly backup? Backups already saved stay in the folder.",
+
     // ----- מיקום מהגלריה
     "התמונות הגיעו בלי מיקום": "The photos arrived without a location",
     "באייפון הגלריה מסירה את המיקום מהתמונות, אלא אם מבקשים אחרת. כדי שהבולים ינחתו לבד במקום הנכון:":

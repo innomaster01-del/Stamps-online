@@ -20,6 +20,9 @@
 .setmap{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff1f}.smh{display:flex;align-items:baseline;justify-content:center;gap:8px}.smo{color:var(--mute);font-size:12px}
 .setmap p{color:var(--mute);font-size:13px;margin:6px 0 10px}.setmap p a{color:#fff}#hdOn{color:#9be7b0}
 #hdKey{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid #ffffff2e;background:#00000040;color:#fff;padding:12px 14px;font:400 14px Rubik,monospace;margin-bottom:10px}
+.bkauto{margin-top:16px;padding-top:14px;border-top:1px solid #ffffff1f}.bka-h{display:flex;align-items:baseline;justify-content:center;gap:8px}.bka-h b{font:700 16px Rubik,sans-serif}
+.bka-s{font-size:12px;padding:2px 9px;border-radius:999px;background:#ffffff1a;color:var(--mute)}.bka-s.on{background:#2fbf6a33;color:#9be7b0}
+.bkauto p{margin:6px 0 12px}.bka-off{display:block;margin:10px auto 0;border:0;background:none;color:var(--mute);font:500 13px Rubik,sans-serif;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body class="pre">
@@ -55,6 +58,12 @@
 <b>גיבוי הזיכרונות</b>
 <p id="bkInfo">הזיכרונות שמורים רק במכשיר הזה.</p>
 <div class="row"><button class="gbtn red" id="bkExport">שמור גיבוי</button><label class="gbtn glass" for="inBackup">שחזר מגיבוי</label></div>
+<div class="bkauto" id="bkAuto" hidden>
+<div class="bka-h"><b>גיבוי שבועי אוטומטי</b> <span class="bka-s" id="bkAutoState">כבוי</span></div>
+<p id="bkAutoInfo">פעם בשבוע נשמר עותק של כל הזיכרונות בתיקייה שתבחר בטלפון. התיקייה נשארת גם אם האפליקציה נמחקת.</p>
+<div class="row"><button class="gbtn glass" id="bkAutoPick">בחר תיקייה</button><button class="gbtn glass" id="bkAutoNow" hidden>גבה עכשיו</button></div>
+<button class="bka-off" id="bkAutoOff" hidden>כבה גיבוי אוטומטי</button>
+</div>
 </div>
 <div class="bk glass" id="setCard">
 <b>הגדרות</b>
@@ -120,6 +129,13 @@
   </div>
   <p class="tip">באייפון: כשבוחרים תמונות, לחץ למעלה על "אפשרויות" והפעל "מיקום", אחרת התמונה נשלחת בלי המיקום.</p>
 </div></div>
+<div class="veil" id="autoVeil"><div class="sheet glass" role="dialog" aria-labelledby="autoH">
+<div class="grab"></div>
+<h3 class="gh" id="autoH">גיבוי שבועי אוטומטי</h3>
+<p class="gp">פעם בשבוע האפליקציה תשמור עותק של כל הזיכרונות בתיקייה שתבחר בטלפון, ותשאיר רק את 4 העותקים האחרונים. כך הזיכרונות לא יאבדו גם אם האפליקציה תימחק.</p>
+<ol class="gsteps"><li>לחץ על <b>בחר תיקייה</b></li><li>צור תיקייה חדשה, למשל <b>בולים מהזמן</b> בתוך Documents</li><li>לחץ על <b>שימוש בתיקייה הזו</b> ואשר</li></ol>
+<div class="row"><button class="gbtn red" id="autoYes">בחר תיקייה</button><button class="gbtn glass" id="autoLater">לא עכשיו</button></div>
+</div></div>
 <div class="veil" id="gpsVeil"><div class="sheet glass" role="dialog" aria-labelledby="gpsH">
 <div class="grab"></div>
 <h3 class="gh" id="gpsH">התמונות הגיעו בלי מיקום</h3>
@@ -159,15 +175,18 @@ try{const res=await fetch(esriUrl(key).replace("{z}/{y}/{x}","0/0/0"),{mode:"cor
 catch{k(TR("המפתח לא עובד. בדוק שהעתקת אותו במלואו ושיש לו הרשאת Static basemap tiles"),6e3)}};
 r("#hdDel").onclick=()=>{try{localStorage.removeItem("hdKey")}catch{}location.reload()};
 const isNative=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
-async function nativeSave(name,blob){const P=Capacitor.Plugins,b64=await new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(String(f.result).split(",")[1]);f.onerror=()=>no(f.error);f.readAsDataURL(blob)});const w=await P.Filesystem.writeFile({path:name,data:b64,directory:"CACHE"});await P.Share.share({title:name,files:[w.uri],dialogTitle:TR("\u05E9\u05DE\u05D9\u05E8\u05EA ")+name})}
+function u8b64(u){let t="";for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(t)}
+async function cacheWrite(path,chunks){const F=Capacitor.Plugins.Filesystem;await F.writeFile({path,data:"",directory:"CACHE"});for await(const u of chunks)u.length&&await F.appendFile({path,data:u8b64(u),directory:"CACHE"});return(await F.getUri({path,directory:"CACHE"})).uri}
+async function*blobChunks(b){for(let o=0;o<b.size;o+=2097152)yield new Uint8Array(await b.slice(o,o+2097152).arrayBuffer())}
+async function nativeSave(name,blob){const uri=await cacheWrite(name,blobChunks(blob));await Capacitor.Plugins.Share.share({title:name,files:[uri],dialogTitle:TR("שמירת ")+name})}
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1,BK="lastBackup";
 let zipP=null,gpsPending=null;
 const loadZip=()=>zipP||(zipP=new Promise((ok,no)=>{if(window.JSZip)return ok(JSZip);const s=document.createElement("script");s.src="lib/jszip.min.js";s.onload=()=>ok(JSZip);s.onerror=()=>{zipP=null;no(new Error("jszip"))};document.head.appendChild(s)}));
 const extOf=b=>{const t=b&&b.type||"";return/mp4/.test(t)?"mp4":/quicktime/.test(t)?"mov":/webm/.test(t)?"webm":/png/.test(t)?"png":"jpg"};
 async function bkInfo(){const el=r("#bkInfo");if(!el)return;const mine=w.filter(m=>!m.sample).length;let p=!1;try{p=!!(navigator.storage&&navigator.storage.persisted&&await navigator.storage.persisted())}catch{}
-const last=+wt.get(BK)||0,a=[last?TR("גיבוי אחרון: ")+new Date(last).toLocaleDateString(LOCALE):TR("עוד לא נשמר גיבוי")];
-a.push(isNative?TR("הזיכרונות שמורים רק בטלפון הזה. מחיקת האפליקציה מוחקת אותם, לכן כדאי לשמור גיבוי"):p?TR("הדפדפן התחייב לא למחוק אותם"):isIOS?TR("כדי שלא יימחקו: הוסף את האפליקציה למסך הבית ושמור גיבוי מדי פעם"):TR("הדפדפן עלול למחוק אותם כשחסר מקום, לכן כדאי לשמור גיבוי"));
-el.textContent=a.join(". ")+".";r("#bkCard").classList.toggle("warn",mine>0&&(!last||Date.now()-last>14*864e5))}
+const st=await autoStatus(),last=+wt.get(BK)||0,a=[last?TR("גיבוי אחרון: ")+new Date(last).toLocaleDateString(LOCALE):TR("עוד לא נשמר גיבוי")];
+a.push(st&&st.set?TR("עותק שבועי נשמר בתיקייה ")+(st.folder||""):isNative?TR("הזיכרונות שמורים רק בטלפון הזה. מחיקת האפליקציה מוחקת אותם, לכן כדאי לשמור גיבוי"):p?TR("הדפדפן התחייב לא למחוק אותם"):isIOS?TR("כדי שלא יימחקו: הוסף את האפליקציה למסך הבית ושמור גיבוי מדי פעם"):TR("הדפדפן עלול למחוק אותם כשחסר מקום, לכן כדאי לשמור גיבוי"));
+el.textContent=a.join(". ")+".";r("#bkCard").classList.toggle("warn",mine>0&&!(st&&st.set)&&(!last||Date.now()-last>14*864e5));autoCard(st)}
 async function bkExport(){const items=(await Ne()).filter(m=>!m.sample);if(!items.length){k(TR("אין עדיין זיכרונות לגבות"));return}k(TR("מכין גיבוי…"),6e4);
 try{const Z=await loadZip(),z=new Z,meta=[];for(const m of items){const{blob:b,...rest}=m,f=b?"media/"+String(m.id).replace(/[^\w.-]/g,"_")+"."+extOf(b):null;b&&z.file(f,b);meta.push({...rest,file:f,mime:b?b.type:null})}
 z.file("memories.json",JSON.stringify({app:"stamps-life",v:1,exported:Date.now(),items:meta},null,1));
@@ -186,6 +205,40 @@ function gpsAsk(o){gpsPending=o;N();if(!isIOS){r("#gpsH").textContent=TR("\u05D4
 r("#gpsRetry").onclick=()=>{const ids=new Set((gpsPending||[]).map(m=>m.id));gpsPending=null;w=w.filter(m=>!ids.has(m.id));ids.forEach(id=>Ye(id));N();r("#gpsVeil").classList.remove("on");r("#inGallery").click()};
 r("#gpsManual").onclick=()=>{const o=gpsPending||[];gpsPending=null;r("#gpsVeil").classList.remove("on");o.length&&(k(o.length===1?TR("הזז את המפה למקום שבו צולם"):TR("נסמן אותם אחד אחד")),X(o[0]))};
 r("#gpsVeil").onclick=t=>{t.target===r("#gpsVeil")&&r("#gpsManual").click()};
+
+/* ---------- גיבוי שבועי אוטומטי לתיקייה בטלפון (אפליקציית אנדרואיד) ---------- */
+const AUTO_AT="autoBackupAt",AUTO_SIG="autoBackupSig",AUTO_ASK="autoBackupAsk",WEEK=7*864e5;let autoBusy=!1;
+const BF=()=>isNative&&window.Capacitor&&(Capacitor.Plugins.BackupFolder||(Capacitor.registerPlugin&&Capacitor.registerPlugin("BackupFolder")));
+async function autoStatus(){const b=BF();if(!b)return null;try{return await b.status()}catch{return null}}
+function memSig(items){let h=5381;const s=items.map(m=>[m.id,m.t,m.lat,m.lng,m.place,m.note,m.blob&&m.blob.size].join("|")).sort().join("\n");for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return items.length+":"+h}
+async function*zipChunks(items){const Z=await loadZip(),z=new Z,meta=[];
+for(const m of items){const{blob:b,...rest}=m,f=b?"media/"+String(m.id).replace(/[^\w.-]/g,"_")+"."+extOf(b):null;b&&z.file(f,b);meta.push({...rest,file:f,mime:b?b.type:null})}
+z.file("memories.json",JSON.stringify({app:"stamps-life",v:1,exported:Date.now(),items:meta},null,1));
+const q=[];let done=!1,err=null,wake=null,size=0;const st=z.generateInternalStream({type:"uint8array",compression:"STORE",streamFiles:!0});
+st.on("data",c=>{q.push(c);size+=c.length;size>=2097152&&st.pause();wake&&wake()}).on("error",e=>{err=e;wake&&wake()}).on("end",()=>{done=!0;wake&&wake()}).resume();
+for(;;){if(err)throw err;if(size>=2097152||done&&q.length){const u=new Uint8Array(size);let o=0;for(const c of q.splice(0))u.set(c,o),o+=c.length;size=0;yield u;done||st.resume();continue}if(done)return;await new Promise(ok=>wake=ok);wake=null}}
+async function autoBackup(force){const b=BF();if(!b||autoBusy)return;const st=await autoStatus();if(!st||!st.set){force&&autoPick();return}
+const last=+wt.get(AUTO_AT)||0;if(!force&&Date.now()-last<WEEK)return;const items=(await Ne()).filter(m=>!m.sample);if(!items.length)return;
+const sig=memSig(items);if(!force&&sig===wt.get(AUTO_SIG)){wt.set(AUTO_AT,String(Date.now()));return}
+autoBusy=!0;force&&k(TR("שומר גיבוי בתיקייה…"),6e4);
+try{const d=new Date,p=n=>String(n).padStart(2,"0"),name="stamps-backup-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".zip";
+const uri=await cacheWrite("auto-"+name,zipChunks(items)),res=await b.save({path:uri,name,keep:4,prefix:"stamps-backup-"}),now=String(Date.now());
+wt.set(AUTO_AT,now);wt.set(BK,now);wt.set(AUTO_SIG,sig);k((force?TR("הגיבוי נשמר בתיקייה "):TR("הגיבוי השבועי נשמר בתיקייה "))+(res.folder||""),3500);bkInfo()}
+catch(e){console.error(e);const m=String(e&&e.message||e);/no-folder/.test(m)?(k(TR("אין יותר גישה לתיקיית הגיבוי. בחר אותה שוב"),5e3),bkInfo()):force&&k(/quota|space|ENOSPC/i.test(m)?TR("אין מספיק מקום בטלפון לגיבוי"):TR("לא הצלחתי לשמור את הגיבוי בתיקייה"),5e3)}
+finally{autoBusy=!1}}
+async function autoPick(){const b=BF();if(!b)return;try{const st=await b.pick();k(TR("הגיבוי השבועי פעיל. התיקייה: ")+(st.folder||""),3500);wt.set(AUTO_ASK,"on");await bkInfo();autoBackup(!0)}catch(e){/cancel/i.test(String(e&&e.message))||k(TR("לא הצלחתי לקבל גישה לתיקייה"),4e3)}}
+function autoCard(st){const box=r("#bkAuto");if(!box)return;box.hidden=!isNative;if(!isNative)return;const on=!!(st&&st.set),s=r("#bkAutoState"),last=+wt.get(AUTO_AT)||0;
+s.textContent=on?TR("פעיל"):TR("כבוי");s.classList.toggle("on",on);
+r("#bkAutoInfo").textContent=on?TR("התיקייה: ")+(st.folder||"")+". "+(last?TR("גיבוי שבועי אחרון: ")+new Date(last).toLocaleDateString(LOCALE)+". ":"")+TR("נשמרים 4 העותקים האחרונים."):TR("פעם בשבוע נשמר עותק של כל הזיכרונות בתיקייה שתבחר בטלפון. התיקייה נשארת גם אם האפליקציה נמחקת.");
+r("#bkAutoPick").textContent=on?TR("שנה תיקייה"):TR("בחר תיקייה");r("#bkAutoNow").hidden=!on;r("#bkAutoOff").hidden=!on}
+r("#bkAutoPick").onclick=autoPick;r("#bkAutoNow").onclick=()=>autoBackup(!0);
+r("#bkAutoOff").onclick=async()=>{if(!confirm(TR("לכבות את הגיבוי השבועי? הגיבויים שכבר נשמרו נשארים בתיקייה.")))return;try{await BF().forget()}catch{}wt.set(AUTO_ASK,String(Date.now()));bkInfo()};
+r("#autoYes").onclick=()=>{r("#autoVeil").classList.remove("on");autoPick()};
+r("#autoLater").onclick=()=>{r("#autoVeil").classList.remove("on");wt.set(AUTO_ASK,String(Date.now()))};
+r("#autoVeil").onclick=t=>{t.target===r("#autoVeil")&&r("#autoLater").click()};
+async function autoMaybeAsk(){if(!isNative)return;const st=await autoStatus();if(!st||st.set)return;const ask=wt.get(AUTO_ASK);if(ask==="on")return;if(ask&&Date.now()-+ask<30*864e5)return;
+if(w.filter(m=>!m.sample).length<1||document.querySelector(".veil.on"))return;r("#autoVeil").classList.add("on")}
+if(isNative){setTimeout(()=>{autoBackup().finally(()=>setTimeout(autoMaybeAsk,1500))},7e3);document.addEventListener("visibilitychange",()=>{document.visibilityState==="visible"&&setTimeout(autoBackup,3e3)})}
 if(!isNative&&"serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(e=>console.warn("sw",e));
 }
 </script>
