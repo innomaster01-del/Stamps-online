@@ -1,13 +1,14 @@
 // בולים מהזמן: service worker לעבודה בלי אינטרנט (בגרסת האתר בלבד; באפליקציה לאנדרואיד כל הקבצים כבר בפנים).
 // כשמשנים קבצים באתר, מעלים את מספר הגרסה כדי שהמכשירים יורידו את החדשים.
-const VERSION = "stamps-v3";
+const VERSION = "stamps-v4";
 const TILES = "stamps-tiles";
 const MAX_TILES = 3000; // בערך 60MB לכל היותר
 
 const CORE = [
-  "./", "index.html", "manifest.webmanifest",
+  "./", "index.html", "i18n.js", "manifest.webmanifest",
   "icon-180.png", "icon-192.png", "icon-512.png", "icon-mask.png",
   "lib/maplibre-gl.js", "lib/maplibre-gl.css", "lib/exifr-lite.umd.js", "lib/jszip.min.js",
+  "lib/ofm-liberty.json", "lib/mapbox-gl-rtl-text.js",
   "fonts/fonts.css",
   "fonts/AmaticSC-700-hebrew.woff2", "fonts/AmaticSC-700-latin.woff2",
   "fonts/FrankRuhlLibre-500-hebrew.woff2", "fonts/FrankRuhlLibre-500-latin.woff2",
@@ -22,9 +23,10 @@ const LATER = [];
 for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) LATER.push(`sheets/s4_${x}_${y}.jpg`);
 for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) LATER.push(`sheets/s5_${x}_${y}.jpg`);
 
-// תמונות הלוויין (Sentinel-2 cloudless 2016, רישיון CC BY 4.0) נשמרות אחרי שרואים אותן,
-// כך שמקומות שכבר ביקרת בהם במפה זמינים גם בלי רשת
-const TILE_HOST = "tiles.maps.eox.at";
+// תמונות הלוויין (Sentinel-2 cloudless 2016, רישיון CC BY 4.0) ומפת הרחובות (OpenFreeMap, נתוני OpenStreetMap)
+// נשמרות אחרי שרואים אותן, כך שמקומות שכבר ביקרת בהם במפה זמינים גם בלי רשת.
+// תמונות הלוויין החדות של Esri (עם מפתח) לא נשמרות, לפי תנאי השימוש שלהן.
+const TILE_HOSTS = ["tiles.maps.eox.at", "tiles.openfreemap.org"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -90,7 +92,7 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  if (url.hostname === TILE_HOST) {
+  if (TILE_HOSTS.includes(url.hostname)) {
     e.respondWith(
       caches.open(TILES).then(async (c) => {
         const hit = await c.match(req);
@@ -103,5 +105,5 @@ self.addEventListener("fetch", (e) => {
       }),
     );
   }
-  // כל השאר (גבהים) עובר ישר לרשת
+  // כל השאר (גבהים, Esri) עובר ישר לרשת
 });
