@@ -162,8 +162,8 @@ function esriUrl(k){return"https://static-map-tiles-api.arcgis.com/arcgis/rest/s
 function loadOfm(){return fetch("lib/ofm-liberty.json").then(t=>t.json()).catch(()=>null)}
 function rtlInit(){if(rtlInit.done)return;rtlInit.done=1;try{const p=maplibregl.setRTLTextPlugin("lib/mapbox-gl-rtl-text.js",!0);p&&p.catch&&p.catch(()=>{})}catch{}}
 function nightColor(id){const R=[[/^water$/,"#14304d"],[/^waterway/,"#1f4f7a"],[/^park$|landcover_wood|landcover_grass|landcover_wetland/,"#1b2e24"],[/landcover_sand/,"#2e2a22"],[/landcover_ice/,"#2c3644"],
-[/landuse_residential/,"#1a2230"],[/landuse_cemetery/,"#1e2b25"],[/^aeroway/,"#252d3b"],[/^building$/,"#26304a"],[/_casing$/,"#0d121b"],[/motorway|trunk/,"#8a7448"],[/secondary_tertiary/,"#5f6b80"],
-[/major_rail|transit_rail/,"#3f4654"],[/path_pedestrian/,"#4f5a6e"],[/minor|service_track|_link$|bridge_street|road_link/,"#3d4759"],[/^boundary/,"#7d86a0"]];for(const[re,c]of R)if(re.test(id))return c;return null}
+[/landuse_residential/,"#1a2230"],[/landuse_cemetery/,"#1e2b25"],[/^aeroway/,"#252d3b"],[/^building$/,"#26304a"],[/_casing$/,"#0d121b"],[/motorway|trunk/,"#8a7448"],[/secondary_tertiary/,"#6c7a92"],
+[/major_rail|transit_rail/,"#3f4654"],[/path_pedestrian/,"#4f5a6e"],[/minor|service_track|_link$|bridge_street|road_link/,"#465166"],[/^boundary/,"#7d86a0"]];for(const[re,c]of R)if(re.test(id))return c;return null}
 function ofmLayers(st,hd){const en=LANG==="en",nm=en?["coalesce",["get","name:en"],["get","name:latin"],["get","name"]]:["coalesce",["get","name:he"],["get","name"]],geo=[],lab=[],
 SKIP=/hatching|one_way|^poi_|shield|building-3d|taxiway|park_outline|^tunnel_|road_area_pattern|landuse_(pitch|track|school|hospital)/,
 KEEP_LAB=/^label_|^water_name|^waterway_line_label|^highway-name-(major|minor)$|^airport$/,Z0=13,Z1=14.5;
@@ -172,7 +172,7 @@ if(l.type==="symbol"){if(!KEEP_LAB.test(l0.id))continue;l.layout=l.layout||{};l.
 l.paint["text-color"]=/^label_(country|state)/.test(l0.id)?"#e8ecf5":"#ffffff";l.paint["text-halo-color"]="rgba(4,8,16,.85)";l.paint["text-halo-width"]=1.4;l.paint["text-halo-blur"]=.4;lab.push(l);continue}
 if(hd)continue;const k={fill:"fill-opacity",line:"line-opacity"}[l.type];if(!k)continue;l.minzoom=Math.max(l.minzoom||0,Z0);l.paint=l.paint||{};
 const v=l.paint[k];v==null||typeof v=="number"?l.paint[k]=["interpolate",["linear"],["zoom"],Z0,0,Z1,v==null?1:v]:l.minzoom=Math.max(l.minzoom,Z1);
-l0.id==="building"&&(l.minzoom=15);const col=nightColor(l0.id);col&&(l.paint[l.type==="fill"?"fill-color":"line-color"]=col,l.type==="fill"&&delete l.paint["fill-pattern"],l0.id==="building"&&(l.paint["fill-outline-color"]="#3a4560"));geo.push(l)}
+l0.id==="building"&&(l.minzoom=14.5,delete l.maxzoom);l.maxzoom!=null&&l.maxzoom<=l.minzoom&&delete l.maxzoom;const col=nightColor(l0.id);col&&(l.paint[l.type==="fill"?"fill-color":"line-color"]=col,l.type==="fill"&&delete l.paint["fill-pattern"],l0.id==="building"&&(l.paint["fill-outline-color"]="#3a4560"));geo.push(l)}
 if(hd)return lab;const bg=(st.layers||[]).find(l=>l.type==="background"),bc="#151c28";
 return[{id:"ofm-bg",type:"background",minzoom:Z0,paint:{"background-color":bc,"background-opacity":["interpolate",["linear"],["zoom"],Z0,0,Z1,1]}},...geo,...lab]}
 T("#setCard [data-lang]").forEach(b=>{b.classList.toggle("on",b.dataset.lang===LANG);b.onclick=()=>b.dataset.lang!==LANG&&I18N.setLang(b.dataset.lang)});
