@@ -1,4 +1,4 @@
-// בולים מהזמן: שפות. עברית היא שפת המקור; כאן התרגום לאנגלית.
+// Timekeeper: שפות. עברית היא שפת המקור; כאן התרגום לאנגלית.
 // השפה נשמרת במכשיר (localStorage "lang"). בלי בחירה: לפי שפת המכשיר.
 (function () {
   var saved = null;
@@ -7,7 +7,6 @@
 
   var EN = {
     // ----- מסכים וכפתורים
-    "בולים מהזמן": "Stamps in Time",
     "מכונת הזמן של החיים שלך": "The time machine of your life",
     "כניסה": "Enter",
     "גלובוס": "Globe",
@@ -88,7 +87,7 @@
     " כבר היו כאן": " were already here",
     "כל הזיכרונות שבגיבוי כבר נמצאים כאן": "All memories in this backup are already here",
     "אין מספיק מקום במכשיר לשחזור": "Not enough space on the device to restore",
-    "הקובץ הזה לא נראה כמו גיבוי של בולים מהזמן": "This file doesn't look like a Stamps in Time backup",
+    "הקובץ הזה לא נראה כמו גיבוי של Timekeeper": "This file doesn't look like a Timekeeper backup",
     "שמירת ": "Save ",
 
     // ----- גיבוי שבועי אוטומטי
@@ -252,7 +251,6 @@
 
   document.documentElement.lang = LANG === "en" ? "en" : "he";
   document.documentElement.dir = LANG === "en" ? "ltr" : "rtl";
-  if (LANG === "en") document.title = EN["בולים מהזמן"];
 
   window.LANG = LANG;
   window.TR = TR;

@@ -61,20 +61,20 @@ jobs:
           fi
           UNSIGNED=$(ls android/app/build/outputs/apk/release/*-unsigned.apk | head -1)
           "$BT/zipalign" -f -p 4 "$UNSIGNED" aligned.apk
-          "$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$PASS" --ks-key-alias "$ALIAS" --key-pass "pass:$PASS" --out stamps-online.apk aligned.apk
-          "$BT/apksigner" verify --print-certs stamps-online.apk | head -3
+          "$BT/apksigner" sign --ks "$KS" --ks-pass "pass:$PASS" --ks-key-alias "$ALIAS" --key-pass "pass:$PASS" --out timekeeper.apk aligned.apk
+          "$BT/apksigner" verify --print-certs timekeeper.apk | head -3
           rm -f release.keystore
 
       - uses: actions/upload-artifact@v4
         with:
-          name: stamps-online-apk
-          path: stamps-online.apk
+          name: timekeeper-apk
+          path: timekeeper.apk
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v1.0.${{ github.run_number }}"
-          gh release create "$TAG" stamps-online.apk \
-            --title "בולים מהזמן $TAG" \
-            --notes "להתקנה: פתח את הקישור בטלפון, הורד את stamps-online.apk ואשר התקנה ממקור לא ידוע. גרסה חדשה מתקינים מעל הקודמת, והזיכרונות נשמרים."
+          gh release create "$TAG" timekeeper.apk \
+            --title "Timekeeper $TAG" \
+            --notes "להתקנה: פתח את הקישור בטלפון, הורד את timekeeper.apk ואשר התקנה ממקור לא ידוע. גרסה חדשה מתקינים מעל הקודמת, והזיכרונות נשמרים."

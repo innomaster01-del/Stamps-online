@@ -149,7 +149,7 @@ public class BackupFolderPlugin extends Plugin {
     public void save(PluginCall call) {
         final String src = call.getString("path");
         final String name = call.getString("name");
-        final String prefix = call.getString("prefix", "stamps-backup-");
+        final String prefix = call.getString("prefix", "timekeeper-backup-");
         final Integer keepObj = call.getInt("keep", 4);
         final int keep = keepObj == null ? 4 : Math.max(1, keepObj);
         final Uri tree = savedTree();
@@ -191,7 +191,7 @@ public class BackupFolderPlugin extends Plugin {
                 // ניקוי: רק הגיבויים האחרונים נשארים
                 List<String[]> mine = new ArrayList<>();
                 for (String[] k : children(tree)) {
-                    if (k[1] != null && k[1].startsWith(prefix) && k[1].endsWith(".zip")) mine.add(k);
+                    if (k[1] != null && (k[1].startsWith(prefix) || k[1].startsWith("stamps-backup-")) && k[1].endsWith(".zip")) mine.add(k);
                 }
                 mine.sort((a, b) -> b[1].compareTo(a[1]));
                 int removed = 0;
