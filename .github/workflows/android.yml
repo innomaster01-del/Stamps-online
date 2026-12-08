@@ -38,6 +38,7 @@ jobs:
             KEY=$(printf '%s' "$K" | tr -d '[:space:]')
             echo "key length: ${#KEY}"
             echo "key starts: ${KEY:0:4}"
+            case "$KEY" in *AT1_*) echo "key slot: 1";; *AT2_*) echo "key slot: 2";; *) echo "key slot: unknown";; esac
             echo "styles: $(curl -s -o /tmp/st.json -w '%{http_code}' "https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/imagery?token=$KEY") $(head -c 160 /tmp/st.json | tr -d '\n' | grep -o '"error".*' | head -c 160)"
             echo "self: $(curl -s "https://www.arcgis.com/sharing/rest/portals/self?f=json&token=$KEY" | grep -o '"error":{[^}]*}\|"urlKey":"[^"]*"' | head -c 200)"
             for t in "15/13298/19549" "17/53195/78197" "17/48709/70084"; do
