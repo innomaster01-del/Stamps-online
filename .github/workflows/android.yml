@@ -27,6 +27,30 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Built-in sharp satellite key (optional secret ARCGIS_KEY)
+        env:
+          K: ${{ secrets.ARCGIS_KEY }}
+        run: |
+          node -e "require('fs').writeFileSync('www/config.js','window.TK_CONFIG='+JSON.stringify({arcgisKey:(process.env.K||'').trim()})+';\n')"
+          if [ -n "$K" ]; then
+            mkdir -p map-check
+            B="https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/static/tile"
+            KEY=$(printf '%s' "$K" | tr -d '[:space:]')
+            for t in "15/13298/19549" "17/53195/78197" "17/48709/70084"; do
+              f="map-check/$(echo $t | tr / _).jpg"
+              code=$(curl -s -o "$f" -w "%{http_code} %{content_type}" "$B/$t?token=$KEY")
+              echo "tile $t -> $code"
+            done
+          else
+            echo "No ARCGIS_KEY secret: app uses the free maps"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('map-check/*') != '' }}
+        with:
+          name: map-check
+          path: map-check/
+
       - name: Install Capacitor
         run: npm install --no-audit --no-fund
 

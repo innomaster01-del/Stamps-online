@@ -1,11 +1,11 @@
 // Timekeeper: service worker לעבודה בלי אינטרנט (בגרסת האתר בלבד; באפליקציה לאנדרואיד כל הקבצים כבר בפנים).
 // כשמשנים קבצים באתר, מעלים את מספר הגרסה כדי שהמכשירים יורידו את החדשים.
-const VERSION = "stamps-v7";
+const VERSION = "stamps-v8";
 const TILES = "stamps-tiles";
 const MAX_TILES = 3000; // בערך 60MB לכל היותר
 
 const CORE = [
-  "./", "index.html", "i18n.js", "manifest.webmanifest",
+  "./", "index.html", "i18n.js", "config.js", "manifest.webmanifest",
   "icon-180.png", "icon-192.png", "icon-512.png", "icon-mask.png",
   "lib/maplibre-gl.js", "lib/maplibre-gl.css", "lib/exifr-lite.umd.js", "lib/jszip.min.js",
   "lib/ofm-liberty.json", "lib/mapbox-gl-rtl-text.js",
