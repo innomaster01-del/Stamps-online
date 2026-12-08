@@ -31,7 +31,6 @@ jobs:
         env:
           K: ${{ secrets.ARCGIS_KEY }}
         run: |
-          node -e "require('fs').writeFileSync('www/config.js','window.TK_CONFIG='+JSON.stringify({arcgisKey:(process.env.K||'').trim()})+';\n')"
           if [ -n "$K" ]; then
             mkdir -p map-check
             B="https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/static/tile"
@@ -45,10 +44,16 @@ jobs:
               f="map-check/$(echo $t | tr / _).jpg"
               code=$(curl -s -o "$f" -w "%{http_code} %{content_type}" "$B/$t?token=$KEY")
               echo "tile $t -> $code"
+              case "$code" in 200*image*) echo "$code" > map-check/.ok;; esac
               case "$code" in *json*|*text*) echo "  reply: $(head -c 300 "$f" | tr -d '\n')";; esac
             done
+          fi
+          OK=0; [ -n "$K" ] && grep -q "image" map-check/.ok 2>/dev/null && OK=1
+          if [ "$OK" = 1 ]; then
+            node -e "require('fs').writeFileSync('www/config.js','window.TK_CONFIG='+JSON.stringify({arcgisKey:process.env.K.replace(/\\s+/g,'')})+';\n')"
+            echo "ArcGIS key works: sharp satellite built in"
           else
-            echo "No ARCGIS_KEY secret: app uses the free maps"
+            echo "ArcGIS key missing or not working: app uses the free maps"
           fi
 
       - uses: actions/upload-artifact@v4
