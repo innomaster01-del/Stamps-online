@@ -37,6 +37,9 @@ jobs:
             B="https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/static/tile"
             KEY=$(printf '%s' "$K" | tr -d '[:space:]')
             echo "key length: ${#KEY}"
+            echo "key starts: ${KEY:0:4}"
+            echo "styles: $(curl -s -o /tmp/st.json -w '%{http_code}' "https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/imagery?token=$KEY") $(head -c 160 /tmp/st.json | tr -d '\n' | grep -o '"error".*' | head -c 160)"
+            echo "self: $(curl -s "https://www.arcgis.com/sharing/rest/portals/self?f=json&token=$KEY" | grep -o '"error":{[^}]*}\|"urlKey":"[^"]*"' | head -c 200)"
             for t in "15/13298/19549" "17/53195/78197" "17/48709/70084"; do
               f="map-check/$(echo $t | tr / _).jpg"
               code=$(curl -s -o "$f" -w "%{http_code} %{content_type}" "$B/$t?token=$KEY")
