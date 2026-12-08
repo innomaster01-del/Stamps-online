@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בדיקת מפתח לוויין · Timekeeper</title>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;background:#0b1020;color:#eef;margin:0;padding:24px;max-width:900px;margin:auto}
+  h1{font-size:22px;margin:0 0 6px}
+  p{color:#aab;margin:4px 0 16px}
+  input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #445;background:#151b30;color:#fff;font:14px monospace}
+  button{margin-top:12px;padding:12px 22px;border:0;border-radius:12px;background:#e8304a;color:#fff;font:600 16px system-ui;cursor:pointer}
+  #st{margin:18px 0;font-size:18px;font-weight:600}
+  .ok{color:#7ee2a0}.bad{color:#ff8a96}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  figure{margin:0}figure img{width:100%;border-radius:10px;background:#151b30;aspect-ratio:1}
+  figcaption{color:#aab;font-size:13px;margin-top:4px}
+</style>
+</head>
+<body>
+<h1>בדיקת מפתח ArcGIS</h1>
+<p>הדבק כאן את המפתח ולחץ "בדוק". המפתח לא נשמר ולא נשלח לשום מקום חוץ מהשרת של Esri.</p>
+<input id="k" type="password" autocomplete="off" spellcheck="false" dir="ltr" placeholder="AAPT...">
+<button id="go">בדוק</button>
+<div id="st"></div>
+<div class="grid" id="g"></div>
+<script>
+const B="https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/static/tile/";
+const T=[["15/13298/19549","תל אביב, זום 15"],["17/53195/78197","תל אביב, זום 17"],["17/48709/70084","הקולוסיאום, זום 17"]];
+document.getElementById("go").onclick=async()=>{
+  const k=document.getElementById("k").value.replace(/\s+/g,"");const st=document.getElementById("st"),g=document.getElementById("g");g.innerHTML="";
+  if(!k){st.textContent="לא הודבק מפתח";st.className="bad";return}
+  st.textContent="בודק… (אורך המפתח: "+k.length+", מתחיל ב-"+k.slice(0,4)+")";st.className="";
+  try{
+    const r=await fetch(B+T[0][0]+"?token="+encodeURIComponent(k));const ct=r.headers.get("content-type")||"";
+    if(r.ok&&/image/.test(ct)){
+      st.textContent="המפתח עובד ✓ (אורך "+k.length+")";st.className="ok";
+      for(const[t,cap]of T){const f=document.createElement("figure");f.innerHTML='<img alt=""><figcaption></figcaption>';f.querySelector("img").src=B+t+"?token="+encodeURIComponent(k);f.querySelector("figcaption").textContent=cap;g.appendChild(f)}
+    }else{
+      let msg="";try{const j=await r.json();msg=j.error?j.error.code+" "+j.error.message:""}catch{}
+      st.textContent="המפתח לא עובד: "+(msg||r.status)+" (אורך "+k.length+", מתחיל ב-"+k.slice(0,4)+")";st.className="bad";
+    }
+  }catch(e){st.textContent="שגיאת רשת: "+e.message;st.className="bad"}
+};
+</script>
+</body>
+</html>
