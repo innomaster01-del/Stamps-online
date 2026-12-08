@@ -36,10 +36,12 @@ jobs:
             mkdir -p map-check
             B="https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/static/tile"
             KEY=$(printf '%s' "$K" | tr -d '[:space:]')
+            echo "key length: ${#KEY}"
             for t in "15/13298/19549" "17/53195/78197" "17/48709/70084"; do
               f="map-check/$(echo $t | tr / _).jpg"
               code=$(curl -s -o "$f" -w "%{http_code} %{content_type}" "$B/$t?token=$KEY")
               echo "tile $t -> $code"
+              case "$code" in *json*|*text*) echo "  reply: $(head -c 300 "$f" | tr -d '\n')";; esac
             done
           else
             echo "No ARCGIS_KEY secret: app uses the free maps"
