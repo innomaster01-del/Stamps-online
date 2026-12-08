@@ -210,8 +210,8 @@
     "תמונות לוויין חדות פעילות": "Sharp satellite photos are on",
 
     // ----- קרדיטים
-    "תמונות לוויין: Sentinel-2 cloudless 2016 מאת EOX IT Services GmbH (s2maps.eu), מכיל נתוני Copernicus Sentinel 2016 ו-2017 בעיבוד, ברישיון CC BY 4.0. מפת רחובות: OpenFreeMap, © OpenMapTiles, נתונים מ-OpenStreetMap. גבהים: Mapzen / AWS Terrain Tiles. תמונות כדור הארץ המובנות: Solar System Scope (CC BY 4.0). שמות מקומות: Natural Earth. תמונות לדוגמה: Chait Goli ו-Abdullah Ghatasheh ב-Pexels.":
-      "Satellite imagery: Sentinel-2 cloudless 2016 by EOX IT Services GmbH (s2maps.eu), contains modified Copernicus Sentinel data 2016 & 2017, CC BY 4.0. Street map: OpenFreeMap, © OpenMapTiles, data from OpenStreetMap. Elevation: Mapzen / AWS Terrain Tiles. Built-in Earth imagery: Solar System Scope (CC BY 4.0). Place names: Natural Earth. Sample photos: Chait Goli and Abdullah Ghatasheh on Pexels.",
+    "תמונות לוויין: Sentinel-2 cloudless 2016 מאת EOX IT Services GmbH (s2maps.eu), מכיל נתוני Copernicus Sentinel 2016 ו-2017 בעיבוד, ברישיון CC BY 4.0. מפת רחובות: OpenFreeMap, © OpenMapTiles, נתונים מ-OpenStreetMap, בעיצוב שמבוסס על tiny maps של Marsel Nenaj (MIT). גבהים: Mapzen / AWS Terrain Tiles. תמונות כדור הארץ המובנות: Solar System Scope (CC BY 4.0). שמות מקומות: Natural Earth. תמונות לדוגמה: Chait Goli ו-Abdullah Ghatasheh ב-Pexels.":
+      "Satellite imagery: Sentinel-2 cloudless 2016 by EOX IT Services GmbH (s2maps.eu), contains modified Copernicus Sentinel data 2016 & 2017, CC BY 4.0. Street map: OpenFreeMap, © OpenMapTiles, data from OpenStreetMap, styled after tiny maps by Marsel Nenaj (MIT). Elevation: Mapzen / AWS Terrain Tiles. Built-in Earth imagery: Solar System Scope (CC BY 4.0). Place names: Natural Earth. Sample photos: Chait Goli and Abdullah Ghatasheh on Pexels.",
   };
 
   function TR(s) {
